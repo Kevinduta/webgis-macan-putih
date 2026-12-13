@@ -637,3 +637,33 @@ article[id] {
         font-size: 1.5rem;
     }
 }
+
+.reset-view-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #14532d;
+    background-color: #ffffff;
+    text-decoration: none;
+}
+
+.reset-view-btn:hover,
+.reset-view-btn:focus-visible {
+    background-color: #f0fdf4;
+    color: #14532d;
+}
+
+.koordinat-peta {
+    background-color: rgba(255, 255, 255, 0.94);
+    padding: 4px 8px;
+    border-radius: 4px;
+    box-shadow: 0 1px 5px rgba(15, 23, 42, 0.15);
+    font-family: Consolas, monospace;
+    font-size: 0.78rem;
+    color: #1e293b;
+    margin-bottom: 4px;
+}

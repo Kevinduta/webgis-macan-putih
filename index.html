@@ -81,7 +81,7 @@
 
                 <article id="topik-plecutan" class="topik-card">
                     <h3>Plecutan</h3>
-                    <p>Plecutan merupakan salah satu lokasi yang memiliki kaitan erat dengan kisah akhir kehidupan Prabu Tawangalun II. Dalam penuturan sejarah setempat, nama Plecutan dikaitkan dengan kata *mlecut*, yang dimaknai sebagai menghilang secara tiba-tiba. Sementara itu, Babad Blambangan mengisahkan Plecutan sebagai tempat pemakaman Tawangalun sebelum dilangsungkannya upacara pembakaran jenazah atau *sati*. Dalam kisah tersebut, sejumlah istri sang prabu dikisahkan turut menjalani ritual *bela sati* atau *pati obong* setelah wafatnya sang raja. Kisah ini menjadi bagian dari ingatan sejarah masyarakat mengenai akhir kehidupan Tawangalun dan tradisi yang menyertainya.</p>
+                    <p>Plecutan merupakan salah satu lokasi yang memiliki kaitan erat dengan kisah akhir kehidupan Prabu Tawangalun II. Dalam penuturan sejarah setempat, nama Plecutan dikaitkan dengan kata "mlecut", yang dimaknai sebagai menghilang secara tiba-tiba. Sementara itu, Babad Blambangan mengisahkan Plecutan sebagai tempat pemakaman Tawangalun sebelum dilangsungkannya upacara pembakaran jenazah atau "sati". Dalam kisah tersebut, sejumlah istri sang prabu dikisahkan turut menjalani ritual "bela sati" atau "pati obong" setelah wafatnya sang raja. Kisah ini menjadi bagian dari ingatan sejarah masyarakat mengenai akhir kehidupan Tawangalun dan tradisi yang menyertainya.</p>
                 </article>
             </div>
         </section>
@@ -126,7 +126,7 @@
         <!-- 4. PETA & GALERI -->
         <section id="galeri-peta" aria-labelledby="judul-galeri-peta" class="story-section">
             <h2 id="judul-galeri-peta">Peta &amp; Galeri</h2>
-            <p class="section-lead">Dokumen peta hasil kegiatan KKN dalam format PDF serta ruang galeri dokumentasi lapangan.</p>
+            <p class="section-lead">Dokumen peta hasil kegiatan KKN serta galeri dokumentasi lapangan.</p>
 
             <h3 class="sub-heading">Dokumen Peta</h3>
             <div class="pdf-list-grid">
@@ -269,8 +269,8 @@
 
     mulaiAutoSlide();
 
-    // --- PETA LEAFLET (4 BASEMAP + GEOJSON) ---
-    const map = L.map("map", { maxZoom: 19 }).setView([-8.272618, 114.290264], 15);
+// --- PETA LEAFLET (4 BASEMAP + GEOJSON + KONTROL PETA) ---
+    const map = L.map("map", { maxZoom: 20 }).setView([-8.272618, 114.290264], 15);
 
     const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
@@ -312,8 +312,70 @@
         }
     ).addTo(map);
 
-    const legendaControl = L.control({ position: "bottomleft" });
+    // Skala grafis metrik (meter & kilometer)
+    L.control.scale({
+        imperial: false,
+        metric: true,
+        position: "bottomright"
+    }).addTo(map);
 
+    // Kontrol kursor koordinat (Lat / Lng)
+    const koordinatControl = L.control({ position: "bottomright" });
+    koordinatControl.onAdd = function () {
+        const div = L.DomUtil.create("div", "koordinat-peta");
+        div.textContent = "Lat: -8.272618 | Lng: 114.290264";
+        L.DomEvent.disableClickPropagation(div);
+        return div;
+    };
+    koordinatControl.addTo(map);
+
+    map.on("mousemove", (e) => {
+        const el = document.querySelector(".koordinat-peta");
+        if (el) {
+            el.textContent = `Lat: ${e.latlng.lat.toFixed(6)} | Lng: ${e.latlng.lng.toFixed(6)}`;
+        }
+    });
+
+    // Fungsi zoom ke seluruh layer yang tersedia
+    function zoomKeSeluruhLayer() {
+        const semuaLayer = [];
+        daftarSitus.forEach(({ layer }) => semuaLayer.push(layer));
+        layerBatasDusun.eachLayer((l) => semuaLayer.push(l));
+        layerBatasDesa.eachLayer((l) => semuaLayer.push(l));
+
+        if (semuaLayer.length > 0) {
+            const bounds = L.featureGroup(semuaLayer).getBounds();
+            if (bounds.isValid()) {
+                map.fitBounds(bounds, { padding: [30, 30] });
+                return;
+            }
+        }
+        map.setView([-8.272618, 114.290264], 15);
+    }
+
+    // Kontrol tombol Reset View di pojok kiri atas
+    const resetViewControl = L.control({ position: "topleft" });
+    resetViewControl.onAdd = function () {
+        const container = L.DomUtil.create("div", "leaflet-bar leaflet-control");
+        const btn = L.DomUtil.create("a", "reset-view-btn", container);
+        btn.href = "#";
+        btn.title = "Tampilkan seluruh wilayah situs";
+        btn.setAttribute("role", "button");
+        btn.setAttribute("aria-label", "Reset tampilan peta ke seluruh layer");
+        btn.innerHTML = "&#8634;";
+
+        L.DomEvent.on(btn, "click", (e) => {
+            L.DomEvent.preventDefault(e);
+            L.DomEvent.stopPropagation(e);
+            zoomKeSeluruhLayer();
+        });
+
+        return container;
+    };
+    resetViewControl.addTo(map);
+
+    // Legenda peta
+    const legendaControl = L.control({ position: "bottomleft" });
     legendaControl.onAdd = function () {
         const div = L.DomUtil.create("div", "legenda-peta");
         div.innerHTML = `
@@ -334,7 +396,6 @@
         L.DomEvent.disableClickPropagation(div);
         return div;
     };
-
     legendaControl.addTo(map);
 
     const tabelBody = document.getElementById("tabel-situs-body");
@@ -350,6 +411,22 @@
     const inputCariSitus = document.getElementById("cari-situs");
     const tombolResetCari = document.getElementById("reset-cari-situs");
     let daftarSitus = [];
+    let sudahFitAwal = false;
+
+    function aturVisibilitasMarker(layer, tampil) {
+        if (typeof layer.setStyle === "function") {
+            layer.setStyle({
+                opacity: tampil ? 1 : 0,
+                fillOpacity: tampil ? 0.92 : 0
+            });
+        }
+        if (layer._path) {
+            layer._path.style.pointerEvents = tampil ? "auto" : "none";
+        }
+        if (!tampil && layer.isPopupOpen && layer.isPopupOpen()) {
+            layer.closePopup();
+        }
+    }
 
     function muatSitusGeoJSON(url) {
         fetch(url)
@@ -454,10 +531,6 @@
 
                 geoLayer.addTo(layerSitusSejarah);
 
-                if (geoLayer.getBounds().isValid()) {
-                    map.fitBounds(geoLayer.getBounds(), { padding: [30, 30] });
-                }
-
                 daftarSitus = [];
                 geoLayer.eachLayer((layer) => {
                     const props = layer.feature?.properties || {};
@@ -471,6 +544,11 @@
                     const barisTabel = tabelBody?.querySelector(`tr[data-index="${daftarSitus.length}"]`) || null;
                     daftarSitus.push({ layer, teksCari, barisTabel });
                 });
+
+                if (!sudahFitAwal && geoLayer.getBounds().isValid()) {
+                    map.fitBounds(geoLayer.getBounds(), { padding: [30, 30] });
+                    sudahFitAwal = true;
+                }
 
                 terapkanFilterSitus(inputCariSitus ? inputCariSitus.value : "");
             })
@@ -547,13 +625,11 @@
         const query = String(kataKunci || "").trim().toLowerCase();
         const hasilCocok = [];
 
-        layerSitusSejarah.clearLayers();
-
         daftarSitus.forEach(({ layer, teksCari, barisTabel }) => {
             const cocok = !query || teksCari.includes(query);
 
+            aturVisibilitasMarker(layer, cocok);
             if (cocok) {
-                layer.addTo(layerSitusSejarah);
                 hasilCocok.push(layer);
             }
 
@@ -568,11 +644,6 @@
                 map.setView(target.getLatLng(), Math.max(map.getZoom(), 16));
             }
             target.openPopup();
-        } else if (!query && layerSitusSejarah.getLayers().length > 0) {
-            const groupBounds = L.featureGroup(layerSitusSejarah.getLayers()).getBounds();
-            if (groupBounds.isValid()) {
-                map.fitBounds(groupBounds, { padding: [30, 30] });
-            }
         }
     }
 
