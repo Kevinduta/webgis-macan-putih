@@ -667,3 +667,44 @@ article[id] {
     color: #1e293b;
     margin-bottom: 4px;
 }
+
+sup a {
+    text-decoration: none;
+    color: #14532d;
+    font-weight: 600;
+    margin-left: 1px;
+}
+
+sup a:hover,
+sup a:focus-visible {
+    text-decoration: underline;
+}
+
+.daftar-pustaka {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.88rem;
+    color: #475569;
+}
+
+.daftar-pustaka h3 {
+    margin: 0 0 8px;
+    font-size: 0.98rem;
+    color: #14532d;
+}
+
+.daftar-pustaka ol {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.daftar-pustaka li {
+    margin-bottom: 6px;
+}
+
+.daftar-pustaka li sup {
+    margin-right: 4px;
+    color: #14532d;
+    font-weight: 600;
+}
