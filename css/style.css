@@ -212,7 +212,7 @@ main {
     color: #1e293b;
 }
 
-/* --- GRID TOPIK 2 ATAS & 2 BAWAH --- */
+/* --- GRID TOPIK 2 KOLOM --- */
 .topik-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -430,6 +430,11 @@ tbody tr.aktif-baris {
     font-weight: 600;
 }
 
+tbody tr:focus-visible {
+    outline: 2px solid #14532d;
+    outline-offset: -2px;
+}
+
 .popup-situs {
     line-height: 1.45;
 }
@@ -474,8 +479,9 @@ tbody tr.aktif-baris {
 }
 
 section[id],
-article[id] {
-    scroll-margin-top: 20px;
+article[id],
+li[id] {
+    scroll-margin-top: 24px;
 }
 
 .map-toolbar {
@@ -517,6 +523,12 @@ article[id] {
     background-color: #e2e8f0;
 }
 
+.pesan-cari {
+    margin: 0 0 12px;
+    color: #9a3412;
+    font-size: 0.9rem;
+}
+
 .sr-only {
     position: absolute;
     width: 1px;
@@ -550,6 +562,10 @@ article[id] {
     align-items: center;
     gap: 8px;
     margin-bottom: 6px;
+}
+
+.legenda-item[hidden] {
+    display: none;
 }
 
 .legenda-item:last-child {
@@ -701,10 +717,4 @@ sup a:focus-visible {
 
 .daftar-pustaka li {
     margin-bottom: 6px;
-}
-
-.daftar-pustaka li sup {
-    margin-right: 4px;
-    color: #14532d;
-    font-weight: 600;
 }

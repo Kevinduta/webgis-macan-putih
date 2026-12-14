@@ -13,8 +13,8 @@ const DATA_SLIDE_HERO = [
         alt: "Lukisan Candi Macan Putih karya A.J. Payen, 1839"
     },
     {
-        caption: "Lukisan reruntuhan Candi Macan Putih oleh seorang lithographer Eropa, 1850",
-        alt: "Lukisan ini dilukis oleh seorang lithographer Eropa yang mendampingi Asisten Residen Banyuwangi saat mengunjungi reruntuhan Candi Macan Putih tahun 1850"
+        caption: "Lukisan reruntuhan Candi Macan Putih oleh seorang litografer Eropa, 1850",
+        alt: "Lukisan ini dilukis oleh seorang litografer Eropa yang mendampingi Asisten Residen Banyuwangi saat mengunjungi reruntuhan Candi Macan Putih tahun 1850"
     }
 ];
 
@@ -141,12 +141,18 @@ map.on("mousemove", (e) => {
     }
 });
 
-// Fungsi zoom ke seluruh layer yang tersedia
+// Fungsi zoom ke seluruh layer yang sedang aktif
 function zoomKeSeluruhLayer() {
     const semuaLayer = [];
-    daftarSitus.forEach(({ layer }) => semuaLayer.push(layer));
-    layerBatasDusun.eachLayer((l) => semuaLayer.push(l));
-    layerBatasDesa.eachLayer((l) => semuaLayer.push(l));
+    if (map.hasLayer(layerSitusSejarah)) {
+        daftarSitus.forEach(({ layer }) => semuaLayer.push(layer));
+    }
+    if (map.hasLayer(layerBatasDusun)) {
+        layerBatasDusun.eachLayer((l) => semuaLayer.push(l));
+    }
+    if (map.hasLayer(layerBatasDesa)) {
+        layerBatasDesa.eachLayer((l) => semuaLayer.push(l));
+    }
 
     if (semuaLayer.length > 0) {
         const bounds = L.featureGroup(semuaLayer).getBounds();
@@ -164,9 +170,9 @@ resetViewControl.onAdd = function () {
     const container = L.DomUtil.create("div", "leaflet-bar leaflet-control");
     const btn = L.DomUtil.create("a", "reset-view-btn", container);
     btn.href = "#";
-    btn.title = "Tampilkan seluruh wilayah situs";
+    btn.title = "Tampilkan seluruh wilayah layer aktif";
     btn.setAttribute("role", "button");
-    btn.setAttribute("aria-label", "Reset tampilan peta ke seluruh layer");
+    btn.setAttribute("aria-label", "Reset tampilan peta ke layer aktif");
     btn.innerHTML = "&#8634;";
 
     L.DomEvent.on(btn, "click", (e) => {
@@ -179,21 +185,21 @@ resetViewControl.onAdd = function () {
 };
 resetViewControl.addTo(map);
 
-// Legenda peta
+// Legenda peta (mengikuti layer aktif)
 const legendaControl = L.control({ position: "bottomleft" });
 legendaControl.onAdd = function () {
     const div = L.DomUtil.create("div", "legenda-peta");
     div.innerHTML = `
         <h3>Legenda</h3>
-        <div class="legenda-item">
+        <div class="legenda-item" data-layer="situs" ${map.hasLayer(layerSitusSejarah) ? "" : "hidden"}>
             <span class="simbol-titik" aria-hidden="true"></span>
             <span>Situs Sejarah Macan Putih</span>
         </div>
-        <div class="legenda-item">
+        <div class="legenda-item" data-layer="dusun" ${map.hasLayer(layerBatasDusun) ? "" : "hidden"}>
             <span class="simbol-garis-dusun" aria-hidden="true"></span>
             <span>Batas Dusun Macan Putih</span>
         </div>
-        <div class="legenda-item">
+        <div class="legenda-item" data-layer="desa" ${map.hasLayer(layerBatasDesa) ? "" : "hidden"}>
             <span class="simbol-garis-desa" aria-hidden="true"></span>
             <span>Batas Desa Banyuwangi</span>
         </div>
@@ -202,6 +208,16 @@ legendaControl.onAdd = function () {
     return div;
 };
 legendaControl.addTo(map);
+
+map.on("overlayadd overlayremove", (e) => {
+    const kunci =
+        e.layer === layerSitusSejarah ? "situs" :
+        e.layer === layerBatasDusun ? "dusun" :
+        e.layer === layerBatasDesa ? "desa" : null;
+    if (!kunci) return;
+    const item = document.querySelector(`.legenda-item[data-layer="${kunci}"]`);
+    if (item) item.hidden = e.type === "overlayremove";
+});
 
 const tabelBody = document.getElementById("tabel-situs-body");
 
@@ -215,6 +231,7 @@ function escapeHTML(nilai) {
 
 const inputCariSitus = document.getElementById("cari-situs");
 const tombolResetCari = document.getElementById("reset-cari-situs");
+const pesanCari = document.getElementById("pesan-cari");
 let daftarSitus = [];
 let sudahFitAwal = false;
 
@@ -293,6 +310,7 @@ function muatSitusGeoJSON(url) {
 
                     const tr = document.createElement("tr");
                     tr.style.cursor = "pointer";
+                    tr.tabIndex = 0;
                     tr.innerHTML = `
                         <td>${escapeHTML(nomor)}</td>
                         <td>${escapeHTML(nama)}</td>
@@ -326,6 +344,12 @@ function muatSitusGeoJSON(url) {
                     tr.addEventListener("click", () => {
                         sorotBaris();
                         fokusKeTitikDiPeta();
+                    });
+
+                    tr.addEventListener("keydown", (e) => {
+                        if (e.key !== "Enter" && e.key !== " ") return;
+                        e.preventDefault();
+                        tr.click();
                     });
 
                     layer.on("click", sorotBaris);
@@ -443,6 +467,10 @@ function terapkanFilterSitus(kataKunci) {
         }
     });
 
+    if (pesanCari) {
+        pesanCari.hidden = !(query && daftarSitus.length > 0 && hasilCocok.length === 0);
+    }
+
     if (query && hasilCocok.length === 1) {
         const target = hasilCocok[0];
         if (target.getLatLng) {
@@ -478,6 +506,12 @@ const btnTutupModal = document.getElementById("tutup-modal-foto");
 const btnPrevModal = document.getElementById("prev-modal-foto");
 const btnNextModal = document.getElementById("next-modal-foto");
 
+// Isi keterangan tiap foto (otomatis dipakai untuk teks alt & modal)
+const CAPTION_GALERI = {
+    // 1: "Survei titik situs di Dusun ...",
+    // 2: "Dokumentasi lapangan di ..."
+};
+
 const daftarFotoAktif = [];
 let indeksFotoModal = 0;
 
@@ -511,7 +545,10 @@ if (wadahGaleri) {
         const nomorUrut = String(i).padStart(2, "0");
         const namaFile = `galeri-${nomorUrut}.${ekstensiGaleri}`;
         const jalurFoto = `galeri/${namaFile}`;
-        const labelFoto = `galeri-${nomorUrut}`;
+        const captionKustom = CAPTION_GALERI[i] || CAPTION_GALERI[nomorUrut];
+        const labelFoto = (captionKustom && String(captionKustom).trim())
+            ? String(captionKustom).trim()
+            : `Dokumentasi KKN, foto ${i}`;
 
         const tombol = document.createElement("button");
         tombol.type = "button";
