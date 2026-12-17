@@ -14,7 +14,7 @@ const BAB_PENGANTAR = [
         badge: "Jejak Fisik Ibu Kota",
         judul: "Reruntuhan Keraton",
         teks: "Sisa tembok bata (sebagian tanpa perekat) diduga mengelilingi ibu kota seluas sekitar 2,5 km². Di sekitarnya ditemukan bekas kanal, keramik (termasuk dari Dinasti Ming), gerabah, tulang hewan, dan logam. Alih fungsi lahan dan perburuan artefak telah menggerus banyak jejak.",
-        catatan: "Setiap fragmen bata dan lapisan abu Gunung Raung setebal 10 cm menjadi penanda ruang yang menuntut pelestarian."
+        catatan: "Setiap fragmen bata menjadi penanda ruang yang menuntut pelestarian."
     },
     {
         nomor: "03 / 05",
@@ -139,9 +139,9 @@ const LANGKAH = [
     },
     {
         judul: "Ingatan yang dirawat",
-        teks: "Monumen dan warga pengelola sejarah menjaga kisah ini tetap hidup.",
-        prasasti: "Tulien Ngetan Ilingo Kawitane — Prabu Tawangalun, Putra Daerah Hang Bangun Keraton Macan Putih Gegelar Sesuhunan Blambangan",
-        makna: "Bagi Banyuwangi, prasasti dan rawatan warga ini menegaskan bahwa akar sejarah, jati diri putra daerah, serta kesadaran 'eling kawitane' (ingat asal-usul) adalah fondasi kebanggaan dan arah melangkah ke masa depan.",
+        teks: "Di tangan warga, kisah Macan Putih terus hidup, dipahat pada monumen dan dituturkan dari generasi ke generasi.",
+        prasasti: "Tulien Ngetan Ilingo Kawitane — Prabu Tawangalun Putra Daerah Hang Bangun Keraton Macan Putih Gegelar Sesuhunan Blambangan",
+        makna: "Sebuah pengingat untuk tidak lupa pada asal-usul. Dari akar itulah tumbuh jati diri dan kebanggaan, bekal Banyuwangi melangkah ke masa depan.",
         no: [3, 14]
     }
 ];
@@ -244,11 +244,11 @@ if (wadahLangkah && typeof L !== "undefined") {
                 const altFoto = escapeTeksCerita(targetUtama?.p?.Nama || l.judul);
 
                 const blokPrasasti = l.prasasti
-                    ? `<blockquote class="prasasti-monumen">&ldquo;${escapeTeksCerita(l.prasasti)}&rdquo;</blockquote>`
+                    ? `<blockquote class="prasasti-monumen">${l.prasasti.split(" — ").map((bagian) => `<span>${escapeTeksCerita(bagian)}</span>`).join("")}</blockquote>`
                     : "";
 
                 const blokMakna = l.makna
-                    ? `<p class="makna-banyuwangi"><strong>Makna bagi Banyuwangi:</strong> ${escapeTeksCerita(l.makna)}</p>`
+                    ? `<p class="makna-banyuwangi"><strong>Ingatlah asal-usulmu</strong>${escapeTeksCerita(l.makna)}</p>`
                     : "";
 
                 el.innerHTML =

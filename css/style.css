@@ -1233,3 +1233,12 @@ main > .daftar-pustaka { max-width: 1180px; margin: 64px auto 0; padding: 20px 2
     .koordinat-peta { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .titik-aktif { animation: none; } }
+
+/* --- Prasasti & makna --- */
+.langkah-monumen { margin: 0; border: 0; border-radius: 0; background: radial-gradient(ellipse at center, #e0ab4517, transparent 70%); text-align: center; }
+.prasasti-monumen { margin: 24px 0 0; padding: 28px 8px; border: 0; border-block: 1px solid #e0ab4566; border-radius: 0; background: none; }
+.prasasti-monumen span { display: block; text-wrap: balance; }
+.prasasti-monumen span:first-child { font-size: 1.65rem; line-height: 1.35; color: #f6d794; }
+.prasasti-monumen span + span { margin-top: 14px; font-size: .95rem; color: #d9cfae; }
+.makna-banyuwangi { max-width: 36ch; margin: 28px auto; padding: 0; background: none; font: 1.12rem/1.8 Marcellus, Georgia, serif; text-wrap: balance; }
+.makna-banyuwangi strong { display: block; margin-bottom: 8px; font-weight: 400; font-size: 1.5rem; color: #fff; }

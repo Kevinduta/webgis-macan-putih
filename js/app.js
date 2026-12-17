@@ -75,7 +75,7 @@ elemenDot.forEach((dot) => {
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) mulaiAutoSlide();
 
 // --- PETA LEAFLET (OPENSTREETMAP + ESRI SATELIT + GEOJSON + KONTROL PETA) ---
-const map = L.map("map", { maxZoom: 20, scrollWheelZoom: false }).setView([-8.272618, 114.290264], 15);
+const map = L.map("map", { maxZoom: 20, scrollWheelZoom: true }).setView([-8.272618, 114.290264], 15);
 
 // Pane khusus agar batas desa & dusun selalu di belakang titik situs sejarah
 map.createPane("paneBatasDesa");
