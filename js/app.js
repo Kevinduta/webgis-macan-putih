@@ -72,10 +72,18 @@ elemenDot.forEach((dot) => {
     });
 });
 
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) mulaiAutoSlide();
-
 // --- PETA LEAFLET (OPENSTREETMAP + ESRI SATELIT + GEOJSON + KONTROL PETA) ---
 const map = L.map("map", { maxZoom: 20, scrollWheelZoom: false }).setView([-8.272618, 114.290264], 15);
+
+// Pane khusus agar batas desa & dusun selalu di belakang titik situs sejarah
+map.createPane("paneBatasDesa");
+map.getPane("paneBatasDesa").style.zIndex = "410";
+
+map.createPane("paneBatasDusun");
+map.getPane("paneBatasDusun").style.zIndex = "420";
+
+map.createPane("paneSitusSejarah");
+map.getPane("paneSitusSejarah").style.zIndex = "450";
 
 const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -309,6 +317,7 @@ function muatSitusGeoJSON(url) {
             const geoLayer = L.geoJSON(geojsonData, {
                 pointToLayer: (feature, latlng) => {
                     return L.circleMarker(latlng, {
+                        pane: "paneSitusSejarah",
                         radius: 8,
                         fillColor: "#14532d",
                         color: "#ffffff",
@@ -441,7 +450,7 @@ document.addEventListener("click", (e) => {
     bukaModalFotoLangsung(src, label);
 });
 
-function muatBatasGeoJSON(url, targetGroup, gayaGaris, buatPopup) {
+function muatBatasGeoJSON(url, targetGroup, gayaGaris, buatPopup, namaPane = "paneBatasDusun") {
     fetch(url)
         .then((response) => {
             if (!response.ok) {
@@ -453,12 +462,16 @@ function muatBatasGeoJSON(url, targetGroup, gayaGaris, buatPopup) {
             targetGroup.clearLayers();
 
             const batasLayer = L.geoJSON(geojsonData, {
+                pane: namaPane,
                 style: gayaGaris,
                 onEachFeature: (feature, layer) => {
                     const props = feature.properties || {};
                     const isiPopup = buatPopup(props);
                     if (isiPopup) {
                         layer.bindPopup(isiPopup);
+                    }
+                    if (typeof layer.bringToBack === "function") {
+                        layer.bringToBack();
                     }
                 }
             });
@@ -487,7 +500,8 @@ muatBatasGeoJSON(
         const namaDusun = props.Dusun ?? props.dusun ?? "Dusun";
         return `<strong>Dusun: ${escapeHTML(namaDusun)}</strong>` +
             (idDusun !== "" ? `<br>ID: ${escapeHTML(idDusun)}` : "");
-    }
+    },
+    "paneBatasDusun"
 );
 
 muatBatasGeoJSON(
@@ -502,7 +516,8 @@ muatBatasGeoJSON(
     (props) => {
         const namaObjek = props.NAMAOBJ ?? props.namaobj ?? "Batas Wilayah";
         return `<strong>${escapeHTML(namaObjek)}</strong>`;
-    }
+    },
+    "paneBatasDesa"
 );
 
 function terapkanFilterSitus(kataKunci) {
