@@ -71,7 +71,7 @@ function tampilkanBabPengantar(index) {
     if (pengantarEra) pengantarEra.textContent = item.era;
     if (stageBadge) stageBadge.textContent = item.badge;
     if (stageJudul) stageJudul.textContent = item.judul;
-    if (stageTeks) stageTeks.textContent = item.teks;
+    if (stageTeks) stageTeks.innerHTML = item.teks + '<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>';
     if (stageCatatan) stageCatatan.textContent = item.catatan;
 
     if (progressBar) {
@@ -97,6 +97,13 @@ btnPrevBab?.addEventListener("click", () => tampilkanBabPengantar(babAktif - 1))
 btnNextBab?.addEventListener("click", () => tampilkanBabPengantar(babAktif + 1));
 
 tampilkanBabPengantar(0);
+
+// Jembatan Pengantar -> Jelajah: tiap bab menuju perhentian terkait
+const LANGKAH_PER_BAB = [0, 2, 0, 1, 5];
+document.getElementById("lihat-di-peta")?.addEventListener("click", () => {
+    document.querySelector(`#langkah .langkah[data-i="${LANGKAH_PER_BAB[babAktif]}"]`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
 
 // --- CERITA BERGULIR (SCROLLYTELLING JELAJAH KERATON) ---
 const LANGKAH = [
@@ -171,10 +178,13 @@ if (wadahLangkah && typeof L !== "undefined") {
                 zoomControl: false
             }).setView([-8.272618, 114.290264], 15);
 
-            L.tileLayer(
+            const citra = L.tileLayer(
                 "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-                { maxZoom: 19, attribution: "Tiles &copy; Esri" }
+                { maxZoom: 20, maxNativeZoom: 18, attribution: "Tiles &copy; Esri" }
             ).addTo(peta);
+            const jalan = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                { maxZoom: 20, maxNativeZoom: 19, attribution: "&copy; OpenStreetMap" });
+            L.control.layers({ "Esri Satelit": citra, "OpenStreetMap": jalan }).addTo(peta);
 
             const situs = {};
             const semuaLatLng = [];
@@ -251,6 +261,17 @@ if (wadahLangkah && typeof L !== "undefined") {
                 wadahLangkah.appendChild(el);
             });
 
+            const wadahRute = document.getElementById("rute-titik");
+            LANGKAH.forEach((l, i) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.title = l.judul;
+                b.setAttribute("aria-label", l.judul);
+                b.addEventListener("click", () => wadahLangkah.children[i]
+                    .scrollIntoView({ behavior: tenang ? "auto" : "smooth", block: "center" }));
+                wadahRute?.appendChild(b);
+            });
+
             let indeksAktifTerakhir = -1;
 
             function pilih(i, langsung = false) {
@@ -265,6 +286,8 @@ if (wadahLangkah && typeof L !== "undefined") {
                     el.classList.toggle("aktif", n === i);
                 });
 
+                [...(wadahRute?.children || [])].forEach((b, n) => b.classList.toggle("aktif", n === i));
+
                 const latLngAktif = [];
                 Object.values(situs).forEach(({ nomor, titik }) => {
                     const aktif = daftarNo.includes(nomor);
@@ -276,6 +299,8 @@ if (wadahLangkah && typeof L !== "undefined") {
                             fillOpacity: 0.95
                         })
                         .setRadius(aktif ? 11 : 6);
+
+                    titik.getElement()?.classList.toggle("titik-aktif", aktif);
 
                     if (aktif) {
                         latLngAktif.push(titik.getLatLng());

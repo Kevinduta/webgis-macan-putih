@@ -72,6 +72,8 @@ elemenDot.forEach((dot) => {
     });
 });
 
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) mulaiAutoSlide();
+
 // --- PETA LEAFLET (OPENSTREETMAP + ESRI SATELIT + GEOJSON + KONTROL PETA) ---
 const map = L.map("map", { maxZoom: 20, scrollWheelZoom: false }).setView([-8.272618, 114.290264], 15);
 
@@ -86,16 +88,18 @@ map.createPane("paneSitusSejarah");
 map.getPane("paneSitusSejarah").style.zIndex = "450";
 
 const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
+    maxZoom: 20,
+    maxNativeZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 });
 
 const esriSatelit = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-    maxZoom: 19,
+    maxZoom: 20,
+    maxNativeZoom: 18,
     attribution: "Tiles &copy; Esri"
 });
 
-osm.addTo(map);
+esriSatelit.addTo(map);
 
 const layerSitusSejarah = L.layerGroup().addTo(map);
 const layerBatasDusun = L.layerGroup();
@@ -245,7 +249,9 @@ const btnNextModal = document.getElementById("next-modal-foto");
 
 const CAPTION_GALERI = {};
 
-const daftarFotoAktif = [];
+const fotoGaleri = [];
+const fotoSitus = [];
+let daftarFotoAktif = fotoGaleri;
 let indeksFotoModal = 0;
 
 function perbaruiModalFoto(idx) {
@@ -266,7 +272,8 @@ function bukaModalFoto(idx) {
 
 function bukaModalFotoLangsung(src, label) {
     if (!modalFoto || !src) return;
-    const idxAda = daftarFotoAktif.findIndex((item) => item.src === src);
+    daftarFotoAktif = fotoSitus;
+    const idxAda = fotoSitus.findIndex((item) => item.src === src);
     if (idxAda >= 0) {
         bukaModalFoto(idxAda);
         return;
@@ -349,6 +356,8 @@ function muatSitusGeoJSON(url) {
                           `</button>`
                         : "";
 
+                    if (pathFoto) fotoSitus.push({ src: pathFoto, label: `Foto ${nama}` });
+
                     layer.bindPopup(
                         `<div class="popup-situs">` +
                             elemenFoto +
@@ -357,7 +366,7 @@ function muatSitusGeoJSON(url) {
                             `<br>Jenis: ${escapeHTML(jenis)}` +
                             (deskripsi ? `<br><span class="popup-desc">${escapeHTML(deskripsi)}</span>` : "") +
                         `</div>`,
-                        { maxWidth: 320 }
+                        { maxWidth: 280, minWidth: 240, autoPanPadding: [24, 24] }
                     );
 
                     if (!tabelBody) return;
@@ -448,7 +457,7 @@ document.addEventListener("click", (e) => {
     const src = tombolFotoPopup.getAttribute("data-foto-src") || "";
     const label = tombolFotoPopup.getAttribute("data-foto-label") || "Pratinjau foto situs";
     bukaModalFotoLangsung(src, label);
-});
+}, true);
 
 function muatBatasGeoJSON(url, targetGroup, gayaGaris, buatPopup, namaPane = "paneBatasDusun") {
     fetch(url)
@@ -586,14 +595,15 @@ if (wadahGaleri) {
         img.alt = labelFoto;
         img.loading = "lazy";
 
-        const posisiDiDaftar = daftarFotoAktif.length;
-        daftarFotoAktif.push({ src: jalurFoto, label: labelFoto });
+        const posisiDiDaftar = fotoGaleri.length;
+        fotoGaleri.push({ src: jalurFoto, label: labelFoto });
 
         img.addEventListener("error", () => {
             tombol.style.display = "none";
         });
 
         tombol.addEventListener("click", () => {
+            daftarFotoAktif = fotoGaleri;
             bukaModalFoto(posisiDiDaftar);
         });
 
@@ -618,3 +628,22 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") perbaruiModalFoto(indeksFotoModal - 1);
     if (e.key === "ArrowRight") perbaruiModalFoto(indeksFotoModal + 1);
 });
+
+// Legenda & koordinat menyingkir saat popup terbuka
+map.on("popupopen", () => map.getContainer().classList.add("ada-popup"));
+map.on("popupclose", () => map.getContainer().classList.remove("ada-popup"));
+
+// Menu aktif mengikuti posisi gulir + garis progres baca
+const tautanNav = [...document.querySelectorAll(".topbar a")];
+function perbaruiNav() {
+    let aktif = null;
+    tautanNav.forEach((t) => {
+        const s = document.querySelector(t.getAttribute("href"));
+        if (s && s.getBoundingClientRect().top <= window.innerHeight * 0.4) aktif = t;
+    });
+    tautanNav.forEach((t) => t.classList.toggle("active", t === aktif));
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    document.querySelector(".topbar").style.setProperty("--baca", total > 0 ? window.scrollY / total : 0);
+}
+window.addEventListener("scroll", perbaruiNav, { passive: true });
+perbaruiNav();
