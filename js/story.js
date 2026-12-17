@@ -52,132 +52,177 @@ function escapeTeksCerita(nilai) {
         .replace(/"/g, "&quot;");
 }
 
-fetch("data/situs-sejarah-mp.geojson")
-    .then((r) => {
-        if (!r.ok) throw new Error(`Gagal memuat GeoJSON cerita (${r.status})`);
-        return r.json();
-    })
-    .then((data) => {
-        const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const peta = L.map("map-cerita", {
-            scrollWheelZoom: false,
-            dragging: !L.Browser.mobile,
-            zoomControl: false
-        });
+const wadahLangkah = document.getElementById("langkah");
+const seksiJelajah = document.getElementById("jelajah");
 
-        L.tileLayer(
-            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-            { maxZoom: 19, attribution: "Tiles &copy; Esri" }
-        ).addTo(peta);
+if (wadahLangkah && typeof L !== "undefined") {
+    fetch("data/situs-sejarah-mp.geojson")
+        .then((r) => {
+            if (!r.ok) throw new Error(`Gagal memuat GeoJSON cerita (${r.status})`);
+            return r.json();
+        })
+        .then((data) => {
+            const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const peta = L.map("map-cerita", {
+                scrollWheelZoom: false,
+                dragging: !L.Browser.mobile,
+                zoomControl: false
+            }).setView([-8.272618, 114.290264], 15);
 
-        const situs = {};
-        const semuaLatLng = [];
+            L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                { maxZoom: 19, attribution: "Tiles &copy; Esri" }
+            ).addTo(peta);
 
-        (data.features || []).forEach((f) => {
-            if (!f.geometry || !Array.isArray(f.geometry.coordinates)) return;
-            const [lng, lat] = f.geometry.coordinates;
-            const p = f.properties || {};
-            const nomor = Number(p.Nomor ?? p.No);
-            const nama = p.Nama || "Situs";
-            const titik = L.circleMarker([lat, lng]).bindTooltip(escapeTeksCerita(nama)).addTo(peta);
+            const situs = {};
+            const semuaLatLng = [];
 
-            semuaLatLng.push([lat, lng]);
-            if (!Number.isNaN(nomor)) {
-                situs[nomor] = { p, nomor, titik };
-            }
-        });
+            (data.features || []).forEach((f) => {
+                if (!f.geometry || !Array.isArray(f.geometry.coordinates)) return;
+                const coords = f.geometry.type === "MultiPoint"
+                    ? f.geometry.coordinates[0]
+                    : f.geometry.coordinates;
+                if (!Array.isArray(coords) || coords.length < 2) return;
 
-        const titikPoligon = [1, 2, 6, 7, 8, 9, 10, 11]
-            .map((n) => situs[n]?.titik?.getLatLng())
-            .filter(Boolean);
+                const [lng, lat] = coords;
+                const p = f.properties || {};
+                const nomor = Number(p.Nomor ?? p.No);
+                const nama = p.Nama || "Situs";
+                const titik = L.circleMarker([lat, lng], {
+                    radius: 6,
+                    color: "#fff",
+                    weight: 2,
+                    fillColor: "#14532d",
+                    fillOpacity: 0.95
+                })
+                    .bindTooltip(escapeTeksCerita(nama))
+                    .addTo(peta);
 
-        if (titikPoligon.length >= 3) {
-            L.polygon(titikPoligon, {
-                color: "#fbbf24",
-                weight: 3,
-                dashArray: "8 6",
-                fill: false,
-                className: "garis-keraton",
-                interactive: false
-            }).addTo(peta);
-        }
-
-        const wadah = document.getElementById("langkah");
-        if (!wadah) return;
-
-        LANGKAH.forEach((l, i) => {
-            const el = document.createElement("article");
-            el.className = "langkah";
-            el.dataset.i = String(i);
-
-            const targetUtama = i ? situs[Number(l.no[0])] : null;
-            const foto = targetUtama ? normalisasiPathFotoCerita(targetUtama.p?.Foto ?? targetUtama.p?.foto) : "";
-            const altFoto = escapeTeksCerita(targetUtama?.p?.Nama || l.judul);
-
-            el.innerHTML =
-                `<h3>${escapeTeksCerita(l.judul)}</h3><p>${escapeTeksCerita(l.teks)}</p>` +
-                (foto ? `<img src="${escapeTeksCerita(foto)}" alt="${altFoto}" loading="lazy" onerror="this.remove()">` : "");
-
-            wadah.appendChild(el);
-        });
-
-        function pilih(i) {
-            const langkahAktif = LANGKAH[i];
-            if (!langkahAktif) return;
-
-            const daftarNo = langkahAktif.no.map(Number);
-            wadah.querySelectorAll(".langkah").forEach((el, n) => {
-                el.classList.toggle("aktif", n === i);
-            });
-
-            const latLngAktif = [];
-            Object.values(situs).forEach(({ nomor, titik }) => {
-                const aktif = daftarNo.includes(nomor);
-                titik
-                    .setStyle({
-                        color: "#fff",
-                        weight: 2,
-                        fillColor: aktif ? "#e4572e" : "#14532d",
-                        fillOpacity: 0.95
-                    })
-                    .setRadius(aktif ? 11 : 6);
-
-                if (aktif) {
-                    latLngAktif.push(titik.getLatLng());
+                semuaLatLng.push([lat, lng]);
+                if (!Number.isNaN(nomor)) {
+                    situs[nomor] = { p, nomor, titik };
                 }
             });
 
-            if (latLngAktif.length > 0) {
-                const batas = L.latLngBounds(latLngAktif);
-                peta.flyToBounds(batas, {
-                    padding: [50, 50],
-                    maxZoom: 17,
-                    duration: 1.4,
-                    animate: !tenang
-                });
+            const titikPoligon = [1, 2, 6, 7, 8, 9, 10, 11]
+                .map((n) => situs[n]?.titik?.getLatLng())
+                .filter(Boolean);
+
+            if (titikPoligon.length >= 3) {
+                L.polygon(titikPoligon, {
+                    color: "#fbbf24",
+                    weight: 3,
+                    dashArray: "8 6",
+                    fill: false,
+                    className: "garis-keraton",
+                    interactive: false
+                }).addTo(peta);
             }
-        }
 
-        if (semuaLatLng.length > 0) {
-            peta.fitBounds(L.latLngBounds(semuaLatLng), { padding: [30, 30] });
-        } else {
-            peta.setView([-8.272618, 114.290264], 15);
-        }
+            wadahLangkah.innerHTML = "";
 
-        pilih(0);
+            LANGKAH.forEach((l, i) => {
+                const el = document.createElement("article");
+                el.className = i === 0 ? "langkah aktif" : "langkah";
+                el.dataset.i = String(i);
 
-        const hp = matchMedia("(max-width: 720px)").matches;
-        const pengamat = new IntersectionObserver(
-            (es) => {
-                es.forEach((e) => {
-                    if (e.isIntersecting) {
-                        pilih(Number(e.target.dataset.i));
+                const targetUtama = i ? situs[Number(l.no[0])] : null;
+                const foto = targetUtama ? normalisasiPathFotoCerita(targetUtama.p?.Foto ?? targetUtama.p?.foto) : "";
+                const altFoto = escapeTeksCerita(targetUtama?.p?.Nama || l.judul);
+
+                el.innerHTML =
+                    `<h3>${escapeTeksCerita(l.judul)}</h3><p>${escapeTeksCerita(l.teks)}</p>` +
+                    (foto ? `<img src="${escapeTeksCerita(foto)}" alt="${altFoto}" loading="lazy" onerror="this.remove()">` : "");
+
+                wadahLangkah.appendChild(el);
+            });
+
+            let indeksAktifTerakhir = -1;
+
+            function pilih(i, langsung = false) {
+                const langkahAktif = LANGKAH[i];
+                if (!langkahAktif) return;
+
+                peta.invalidateSize();
+                indeksAktifTerakhir = i;
+
+                const daftarNo = langkahAktif.no.map(Number);
+                wadahLangkah.querySelectorAll(".langkah").forEach((el, n) => {
+                    el.classList.toggle("aktif", n === i);
+                });
+
+                const latLngAktif = [];
+                Object.values(situs).forEach(({ nomor, titik }) => {
+                    const aktif = daftarNo.includes(nomor);
+                    titik
+                        .setStyle({
+                            color: "#fff",
+                            weight: 2,
+                            fillColor: aktif ? "#e4572e" : "#14532d",
+                            fillOpacity: 0.95
+                        })
+                        .setRadius(aktif ? 11 : 6);
+
+                    if (aktif) {
+                        latLngAktif.push(titik.getLatLng());
                     }
                 });
-            },
-            { rootMargin: hp ? "-70% 0px -28% 0px" : "-49% 0px -49% 0px" }
-        );
 
-        wadah.querySelectorAll(".langkah").forEach((el) => pengamat.observe(el));
-    })
-    .catch(console.error);
+                if (latLngAktif.length > 0) {
+                    const batas = L.latLngBounds(latLngAktif);
+                    if (langsung || tenang) {
+                        peta.fitBounds(batas, { padding: [50, 50], maxZoom: 17 });
+                    } else {
+                        peta.flyToBounds(batas, {
+                            padding: [50, 50],
+                            maxZoom: 17,
+                            duration: 1.2
+                        });
+                    }
+                } else if (semuaLatLng.length > 0) {
+                    peta.fitBounds(L.latLngBounds(semuaLatLng), { padding: [30, 30] });
+                }
+            }
+
+            pilih(0, true);
+
+            const hp = matchMedia("(max-width: 720px)").matches;
+            const pengamat = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        const idx = Number(entry.target.dataset.i);
+                        if (!Number.isNaN(idx) && idx !== indeksAktifTerakhir) {
+                            pilih(idx);
+                        }
+                    });
+                },
+                { rootMargin: hp ? "-65% 0px -25% 0px" : "-45% 0px -45% 0px" }
+            );
+
+            wadahLangkah.querySelectorAll(".langkah").forEach((el) => pengamat.observe(el));
+
+            window.addEventListener("resize", () => {
+                peta.invalidateSize();
+            });
+
+            if (seksiJelajah) {
+                const pengamatSeksi = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                peta.invalidateSize();
+                            }
+                        });
+                    },
+                    { threshold: 0.05 }
+                );
+                pengamatSeksi.observe(seksiJelajah);
+            }
+        })
+        .catch((err) => {
+            console.error(err);
+            wadahLangkah.innerHTML =
+                `<article class="langkah aktif"><h3>Jelajah Keraton</h3><p>Peta cerita belum dapat dimuat. Pastikan file <code>data/situs-sejarah-mp.geojson</code> dapat diakses.</p></article>`;
+        });
+}
