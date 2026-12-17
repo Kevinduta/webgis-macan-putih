@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
           crossorigin="">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
     <link rel="stylesheet" href="css/style.css">
     <title>StoryMap &amp; WebGIS Macan Putih</title>
 </head>
@@ -26,14 +27,7 @@
                 <p class="subtitle">Menelusuri Pusat Kejayaan Kerajaan Blambangan di Desa Macan Putih, Banyuwangi</p>
                 <p id="hero-caption" class="hero-caption">Lukisan Candi Macan Putih oleh Johannes Müller tahun 1859</p>
             </div>
-            <nav aria-label="Navigasi utama">
-                <ul>
-                    <li><a href="#pengantar">Pengantar</a></li>
-                    <li><a href="#peta">Peta Interaktif</a></li>
-                    <li><a href="#daftar-situs">Daftar Situs</a></li>
-                    <li><a href="#galeri-peta">Peta &amp; Galeri</a></li>
-                </ul>
-            </nav>
+            <a class="cta" href="#jelajah">Mulai jelajah</a>
         </div>
 
         <div class="hero-controls" aria-label="Kontrol slider lukisan sejarah">
@@ -47,19 +41,23 @@
             <button type="button" id="next-slide" class="hero-btn" aria-label="Lukisan berikutnya">&rsaquo;</button>
         </div>
     </header>
+<nav class="topbar" aria-label="Navigasi utama">
+                <ul>
+<li><a href="#jelajah">Jelajah Keraton</a></li>
+                    <li><a href="#pengantar">Pengantar</a></li>
+                    <li><a href="#peta">Peta Interaktif</a></li>
+                    <li><a href="#daftar-situs">Daftar Situs</a></li>
+                    <li><a href="#galeri-peta">Peta &amp; Galeri</a></li>
+                </ul>
+            </nav>
 
     <main>
         <!-- 1. PENGANTAR -->
         <section id="pengantar" aria-labelledby="judul-pengantar" class="story-section">
             <h2 id="judul-pengantar">Jejak Keraton Blambangan di Desa Macan Putih</h2>
-            <p>
-                Di ujung timur Pulau Jawa, Kerajaan Blambangan mencapai salah satu babak pentingnya pada abad ke-17. Di bawah pemerintahan raja ke-8, Susuhunan Prabu Tawangalun II (1655–1691), pusat kekuasaan berpindah ke kawasan pedalaman yang kini dikenal sebagai Desa Macan Putih, Kecamatan Kabat, Kabupaten Banyuwangi<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>.
-            </p>
-            <p>
-                Kajian arkeologis tahun 2012 mencatat adanya jejak sedimentasi abu vulkanik setebal 10 cm yang berkaitan dengan erupsi Gunung Raung di kawasan ini<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>. Di antara permukiman dan persawahan saat ini, kisah sang prabu, sisa struktur bata keraton, serta ingatan warga membantu merangkai kembali wajah Keraton Macan Putih<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>.
-            </p>
-
-            <nav class="sub-nav" aria-label="Topik situs dan sejarah">
+<p class="lead">Di balik sawah dan permukiman Desa Macan Putih, Kabat, pernah berdiri ibu kota Kerajaan Blambangan. Susuhunan Prabu Tawangalun II memindahkan pusat kekuasaannya ke sini pada abad ke-17.<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a></p>
+<p>Sisa tembok bata, lapisan abu Gunung Raung setebal 10 cm, dan ingatan warga membantu kita menyusun kembali wajah keraton itu.<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a></p>
+<nav class="sub-nav" aria-label="Topik situs dan sejarah">
                 <a href="#topik-tawangalun">Prabu Tawangalun II</a>
                 <a href="#topik-situs">Reruntuhan Keraton</a>
                 <a href="#topik-candi">Candi Macan Putih</a>
@@ -68,40 +66,12 @@
             </nav>
 
             <div class="topik-grid">
-                <article id="topik-tawangalun" class="topik-card">
-                    <h3>Prabu Tawangalun II</h3>
-                    <p>
-                        Memerintah pada rentang 1655–1691, Susuhunan Prabu Tawangalun II membawa Blambangan menuju puncak kejayaan sekaligus berupaya melepaskan diri dari tekanan kekuasaan luar seperti Mataram dan Bali, termasuk menghentikan pengiriman upeti dan kunjungan tahunan ke Mataram sekitar tahun 1676<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>. Dalam catatan sejarah maupun tradisi tutur setempat, perjalanannya menandai masa keemasan Blambangan di kawasan Macan Putih sebelum dinamika politik dan perang suksesi mengguncang stabilitas kerajaan setelah wafatnya pada September 1691<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>.
-                    </p>
-                </article>
+<article id="topik-tawangalun" class="topik-card"><h3>Prabu Tawangalun II</h3><p>Memerintah pada 1655–1691, ia membawa Blambangan ke puncak kejayaan dan berupaya lepas dari tekanan Mataram dan Bali. Sekitar 1676 ia berhenti mengirim upeti ke Mataram. Setelah ia wafat pada September 1691, perang suksesi mengguncang kerajaan.<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a></p></article>
+<article id="topik-situs" class="topik-card"><h3>Reruntuhan Keraton</h3><p>Sisa tembok bata (sebagian tanpa perekat) diduga mengelilingi ibu kota seluas sekitar 2,5 km². Di sekitarnya ditemukan bekas kanal, keramik (termasuk dari Dinasti Ming), gerabah, tulang hewan, dan logam. Alih fungsi lahan dan perburuan artefak telah menggerus banyak jejak.<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a></p></article>
+<article id="topik-candi" class="topik-card"><h3>Candi Macan Putih</h3><p>Sumber abad ke-19 menggambarkan candi berundak dari batu putih dengan relief bercorak Siwa, mirip Candi Sukuh. Kini candi itu tak lagi terlihat dan lokasi pastinya belum diketahui.<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a></p></article>
+<article id="topik-petilasan" class="topik-card"><h3>Petilasan</h3><p>Menurut babad dan cerita warga, seusai bersemedi Tawangalun dituntun seekor macan putih melewati hutan Sudimara. Di tempat sang macan menghilang, keraton didirikan.<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a></p></article>
+<article id="topik-plecutan" class="topik-card"><h3>Plecutan</h3><p>Namanya dikaitkan dengan <em>mlecut</em> atau <em>mukso</em> (menghilang). <em>Babad Blambangan</em> mencatat kremasi sang prabu pada 13 Oktober 1691, disertai ritual <em>sati</em> oleh ratusan perempuan.<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a></p></article>
 
-                <article id="topik-situs" class="topik-card">
-                    <h3>Reruntuhan Keraton</h3>
-                    <p>
-                        Jejak fisik pusat pemerintahan ini terekam melalui struktur bata yang diduga kuat sebagai tembok ibu kota kerajaan dengan luas sekitar 2,5 km², bekas kanal, serta fragmen keramik (termasuk temuan fragmen Dinasti Ming abad XIV–XVII M), tembikar, gerabah, tulang hewan, dan logam di sekitar kawasan Macan Putih<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>. Laporan abad ke-19 (seperti Wikkerman 1805 dan Epp 1849) hingga survei dan ekskavasi 2012 menunjukkan sisa dinding bata—sebagian disusun tanpa perekat—yang sempat tergerus alih fungsi lahan, pengambilan material, serta perburuan artefak<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>.
-                    </p>
-                </article>
-
-                <article id="topik-candi" class="topik-card">
-                    <h3>Candi Macan Putih</h3>
-                    <p>
-                        Dalam laporan dan litografi abad ke-19—seperti koleksi Engelhard (1802), catatan Epp (1849) dan Müller (1859)—serta uraian penetapan cagar budaya, bangunan utama Candi Macan Putih digambarkan bercorak punden berundak atau piramida dengan unsur batu putih/batu gamping, fondasi batu/lava, serta relief yang dikaitkan dengan pemujaan Siwa dan kemiripan tipologi dengan Candi Sukuh<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>. Kini candi tersebut tidak lagi terlihat di lapangan, dan lokasi persisnya belum dapat dipastikan.
-                    </p>
-                </article>
-
-                <article id="topik-petilasan" class="topik-card">
-                    <h3>Petilasan</h3>
-                    <p>
-                        Kisah pendirian Macan Putih lekat dengan laku semedi dan wangsit yang diterima Prabu Tawangalun II sebelum membuka hutan Sudimara<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>. Dalam babad dan cerita masyarakat—seperti di sekitar kawasan Macan Putih dan Sanggar Pamujan—seekor macan putih menuntun langkahnya hingga berhenti di lokasi yang kemudian menjadi pusat kerajaan dan lenyap di sana<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>. Dari peristiwa itulah nama Macan Putih melekat, menjadikan petilasan sebagai ruang pertemuan antara lanskap alam, mitos, dan sejarah asal-usul<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>.
-                    </p>
-                </article>
-
-                <article id="topik-plecutan" class="topik-card">
-                    <h3>Plecutan</h3>
-                    <p>
-                        Plecutan hadir dalam ingatan warga dan naskah babad sebagai tempat yang berkaitan dengan akhir riwayat Prabu Tawangalun II<a href="#ref-2"><sup>2</sup></a>. Nama Plecutan dihubungkan dengan istilah <em>mlecut</em> atau <em>mukso</em> yang bermakna menghilang, sementara <em>Babad Blambangan</em> mencatat prosesi kremasi pada 13 Oktober 1691 (25 hari setelah wafatnya) disertai ritual <em>sati</em> (tradisi pembakaran diri mengikuti jenazah) yang melibatkan ratusan perempuan<a href="#ref-1"><sup>1</sup></a><a href="#ref-2"><sup>2</sup></a>. Kisah ini mengikat ruang lokal dengan narasi sakral tentang akhir masa pemerintahan Tawangalun<a href="#ref-2"><sup>2</sup></a>.
-                    </p>
-                </article>
             </div>
 
             <aside class="daftar-pustaka" aria-label="Daftar Pustaka">
@@ -116,6 +86,11 @@
                 </ol>
             </aside>
         </section>
+
+        <section id="jelajah" class="jelajah" aria-label="Jelajah keraton">
+<div class="jelajah-peta"><div id="map-cerita"></div></div>
+<div id="langkah" class="jelajah-teks"></div>
+</section>
 
         <!-- 2. PETA INTERAKTIF -->
         <section id="peta" aria-labelledby="judul-peta" class="story-section">
@@ -224,5 +199,6 @@
             crossorigin="">
     </script>
     <script src="js/app.js"></script>
+    <script src="js/story.js"></script>
 </body>
 </html>

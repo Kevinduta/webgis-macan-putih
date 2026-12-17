@@ -72,10 +72,10 @@ elemenDot.forEach((dot) => {
     });
 });
 
-mulaiAutoSlide();
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) mulaiAutoSlide();
 
 // --- PETA LEAFLET (4 BASEMAP + GEOJSON + KONTROL PETA) ---
-const map = L.map("map", { maxZoom: 20 }).setView([-8.272618, 114.290264], 15);
+const map = L.map("map", { maxZoom: 20, scrollWheelZoom: false }).setView([-8.272618, 114.290264], 15);
 
 const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
