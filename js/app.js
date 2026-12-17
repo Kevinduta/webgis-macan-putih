@@ -74,7 +74,7 @@ elemenDot.forEach((dot) => {
 
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) mulaiAutoSlide();
 
-// --- PETA LEAFLET (4 BASEMAP + GEOJSON + KONTROL PETA) ---
+// --- PETA LEAFLET (OPENSTREETMAP + ESRI SATELIT + GEOJSON + KONTROL PETA) ---
 const map = L.map("map", { maxZoom: 20, scrollWheelZoom: false }).setView([-8.272618, 114.290264], 15);
 
 const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -87,16 +87,6 @@ const esriSatelit = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/ser
     attribution: "Tiles &copy; Esri"
 });
 
-const googleMaps = L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
-    maxZoom: 20,
-    attribution: "&copy; Google Maps"
-});
-
-const googleSatellite = L.tileLayer("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {
-    maxZoom: 20,
-    attribution: "&copy; Google Satellite"
-});
-
 osm.addTo(map);
 
 const layerSitusSejarah = L.layerGroup().addTo(map);
@@ -106,8 +96,6 @@ const layerBatasDesa = L.layerGroup();
 L.control.layers(
     {
         "OpenStreetMap": osm,
-        "Google Maps": googleMaps,
-        "Google Satellite": googleSatellite,
         "Esri Satelit": esriSatelit
     },
     {
@@ -235,6 +223,60 @@ const pesanCari = document.getElementById("pesan-cari");
 let daftarSitus = [];
 let sudahFitAwal = false;
 
+// --- MODAL PREVIEW FOTO (GALERI + POPUP PETA) ---
+const wadahGaleri = document.getElementById("galeri-dokumentasi");
+const jumlahFotoGaleri = 62;
+const ekstensiGaleri = "jpg";
+
+const modalFoto = document.getElementById("modal-foto");
+const imgModalFoto = document.getElementById("img-modal-foto");
+const captionModalFoto = document.getElementById("caption-modal-foto");
+const btnTutupModal = document.getElementById("tutup-modal-foto");
+const btnPrevModal = document.getElementById("prev-modal-foto");
+const btnNextModal = document.getElementById("next-modal-foto");
+
+const CAPTION_GALERI = {};
+
+const daftarFotoAktif = [];
+let indeksFotoModal = 0;
+
+function perbaruiModalFoto(idx) {
+    if (!daftarFotoAktif.length) return;
+    indeksFotoModal = (idx + daftarFotoAktif.length) % daftarFotoAktif.length;
+    const item = daftarFotoAktif[indeksFotoModal];
+    imgModalFoto.src = item.src;
+    imgModalFoto.alt = item.label;
+    captionModalFoto.textContent = `${item.label} (${indeksFotoModal + 1} / ${daftarFotoAktif.length})`;
+}
+
+function bukaModalFoto(idx) {
+    if (!modalFoto) return;
+    perbaruiModalFoto(idx);
+    modalFoto.hidden = false;
+    document.body.style.overflow = "hidden";
+}
+
+function bukaModalFotoLangsung(src, label) {
+    if (!modalFoto || !src) return;
+    const idxAda = daftarFotoAktif.findIndex((item) => item.src === src);
+    if (idxAda >= 0) {
+        bukaModalFoto(idxAda);
+        return;
+    }
+    imgModalFoto.src = src;
+    imgModalFoto.alt = label;
+    captionModalFoto.textContent = label;
+    modalFoto.hidden = false;
+    document.body.style.overflow = "hidden";
+}
+
+function tutupModalFoto() {
+    if (!modalFoto) return;
+    modalFoto.hidden = true;
+    imgModalFoto.src = "";
+    document.body.style.overflow = "";
+}
+
 function aturVisibilitasMarker(layer, tampil) {
     if (typeof layer.setStyle === "function") {
         layer.setStyle({
@@ -292,7 +334,10 @@ function muatSitusGeoJSON(url) {
                         : "";
 
                     const elemenFoto = pathFoto
-                        ? `<img src="${escapeHTML(pathFoto)}" alt="Foto ${escapeHTML(nama)}" class="popup-foto" loading="lazy" onerror="this.style.display='none'">`
+                        ? `<button type="button" class="popup-foto-btn" data-foto-src="${escapeHTML(pathFoto)}" data-foto-label="${escapeHTML(`Foto ${nama}`)}" aria-label="Perbesar foto ${escapeHTML(nama)}">` +
+                            `<img src="${escapeHTML(pathFoto)}" alt="Foto ${escapeHTML(nama)}" class="popup-foto" loading="lazy" onerror="this.closest('.popup-foto-btn').style.display='none'">` +
+                            `<span class="popup-foto-hint">Klik foto untuk pratinjau penuh</span>` +
+                          `</button>`
                         : "";
 
                     layer.bindPopup(
@@ -303,7 +348,7 @@ function muatSitusGeoJSON(url) {
                             `<br>Jenis: ${escapeHTML(jenis)}` +
                             (deskripsi ? `<br><span class="popup-desc">${escapeHTML(deskripsi)}</span>` : "") +
                         `</div>`,
-                        { maxWidth: 260 }
+                        { maxWidth: 320 }
                     );
 
                     if (!tabelBody) return;
@@ -385,6 +430,16 @@ function muatSitusGeoJSON(url) {
             console.error(err);
         });
 }
+
+document.addEventListener("click", (e) => {
+    const tombolFotoPopup = e.target.closest(".popup-foto-btn");
+    if (!tombolFotoPopup) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const src = tombolFotoPopup.getAttribute("data-foto-src") || "";
+    const label = tombolFotoPopup.getAttribute("data-foto-label") || "Pratinjau foto situs";
+    bukaModalFotoLangsung(src, label);
+});
 
 function muatBatasGeoJSON(url, targetGroup, gayaGaris, buatPopup) {
     fetch(url)
@@ -492,50 +547,6 @@ if (tombolResetCari && inputCariSitus) {
         terapkanFilterSitus("");
         inputCariSitus.focus();
     });
-}
-
-// --- GALERI SLIDER (62 FOTO: galeri-01 s.d. galeri-62) + MODAL PREVIEW ---
-const wadahGaleri = document.getElementById("galeri-dokumentasi");
-const jumlahFotoGaleri = 62;
-const ekstensiGaleri = "jpg";
-
-const modalFoto = document.getElementById("modal-foto");
-const imgModalFoto = document.getElementById("img-modal-foto");
-const captionModalFoto = document.getElementById("caption-modal-foto");
-const btnTutupModal = document.getElementById("tutup-modal-foto");
-const btnPrevModal = document.getElementById("prev-modal-foto");
-const btnNextModal = document.getElementById("next-modal-foto");
-
-// Isi keterangan tiap foto (otomatis dipakai untuk teks alt & modal)
-const CAPTION_GALERI = {
-    // 1: "Survei titik situs di Dusun ...",
-    // 2: "Dokumentasi lapangan di ..."
-};
-
-const daftarFotoAktif = [];
-let indeksFotoModal = 0;
-
-function perbaruiModalFoto(idx) {
-    if (!daftarFotoAktif.length) return;
-    indeksFotoModal = (idx + daftarFotoAktif.length) % daftarFotoAktif.length;
-    const item = daftarFotoAktif[indeksFotoModal];
-    imgModalFoto.src = item.src;
-    imgModalFoto.alt = item.label;
-    captionModalFoto.textContent = `${item.label} (${indeksFotoModal + 1} / ${daftarFotoAktif.length})`;
-}
-
-function bukaModalFoto(idx) {
-    if (!modalFoto) return;
-    perbaruiModalFoto(idx);
-    modalFoto.hidden = false;
-    document.body.style.overflow = "hidden";
-}
-
-function tutupModalFoto() {
-    if (!modalFoto) return;
-    modalFoto.hidden = true;
-    imgModalFoto.src = "";
-    document.body.style.overflow = "";
 }
 
 if (wadahGaleri) {

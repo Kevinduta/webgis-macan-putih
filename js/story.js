@@ -1,4 +1,104 @@
-// Cerita bergulir: setiap langkah menggerakkan peta. Ubah teks/urutan di sini.
+// --- PENGANTAR DINAMIS (5 BAB SEJARAH) ---
+const BAB_PENGANTAR = [
+    {
+        nomor: "01 / 05",
+        era: "Masa Kejayaan (1655–1691)",
+        badge: "Kedaulatan Blambangan",
+        judul: "Prabu Tawangalun II",
+        teks: "Memerintah pada 1655–1691, ia membawa Blambangan ke puncak kejayaan dan berupaya lepas dari tekanan Mataram dan Bali. Sekitar 1676 ia berhenti mengirim upeti ke Mataram. Setelah ia wafat pada September 1691, perang suksesi mengguncang kerajaan.",
+        catatan: "Dari pusat pemerintahan di Macan Putih, Blambangan meneguhkan kemandirian politik di ujung timur Pulau Jawa."
+    },
+    {
+        nomor: "02 / 05",
+        era: "Bukti Spasial & Artefak",
+        badge: "Jejak Fisik Ibu Kota",
+        judul: "Reruntuhan Keraton",
+        teks: "Sisa tembok bata (sebagian tanpa perekat) diduga mengelilingi ibu kota seluas sekitar 2,5 km². Di sekitarnya ditemukan bekas kanal, keramik (termasuk dari Dinasti Ming), gerabah, tulang hewan, dan logam. Alih fungsi lahan dan perburuan artefak telah menggerus banyak jejak.",
+        catatan: "Setiap fragmen bata dan lapisan abu Gunung Raung setebal 10 cm menjadi penanda ruang yang menuntut pelestarian."
+    },
+    {
+        nomor: "03 / 05",
+        era: "Catatan Abad ke-19",
+        badge: "Arsitektur Sakral",
+        judul: "Candi Macan Putih",
+        teks: "Sumber abad ke-19 menggambarkan candi berundak dari batu putih dengan relief bercorak Siwa, mirip Candi Sukuh. Kini candi itu tak lagi terlihat dan lokasi pastinya belum diketahui.",
+        catatan: "Lukisan penjelajah dan arsip sejarah menjadi kunci untuk melacak kembali jejak bangunan suci yang hilang ini."
+    },
+    {
+        nomor: "04 / 05",
+        era: "Tradisi Lisan & Babad",
+        badge: "Awal Mula Pembukaan",
+        judul: "Petilasan",
+        teks: "Menurut babad dan cerita warga, seusai bersemedi Tawangalun dituntun seekor macan putih melewati hutan Sudimara. Di tempat sang macan menghilang, keraton didirikan.",
+        catatan: "Kisah petilasan merajut memori kolektif masyarakat dengan bentang alam Desa Macan Putih."
+    },
+    {
+        nomor: "05 / 05",
+        era: "Oktober 1691",
+        badge: "Akhir Sebuah Periode",
+        judul: "Plecutan",
+        teks: "Namanya dikaitkan dengan mlecut atau mukso (menghilang). Babad Blambangan mencatat kremasi sang prabu pada 13 Oktober 1691, disertai ritual sati oleh ratusan perempuan.",
+        catatan: "Plecutan menandai titik balik sejarah Blambangan setelah wafatnya Susuhunan Prabu Tawangalun II."
+    }
+];
+
+const tabPengantar = document.querySelectorAll(".pengantar-tab");
+const stageJudul = document.getElementById("stage-judul");
+const stageTeks = document.getElementById("stage-teks");
+const stageBadge = document.getElementById("stage-badge");
+const stageCatatan = document.getElementById("stage-catatan");
+const pengantarCounter = document.getElementById("pengantar-counter");
+const pengantarEra = document.getElementById("pengantar-era");
+const progressBar = document.getElementById("pengantar-progress-bar");
+const stageBox = document.getElementById("pengantar-stage");
+const btnPrevBab = document.getElementById("prev-bab");
+const btnNextBab = document.getElementById("next-bab");
+
+let babAktif = 0;
+
+function tampilkanBabPengantar(index) {
+    if (!BAB_PENGANTAR.length) return;
+    babAktif = (index + BAB_PENGANTAR.length) % BAB_PENGANTAR.length;
+    const item = BAB_PENGANTAR[babAktif];
+
+    tabPengantar.forEach((tab, idx) => {
+        const aktif = idx === babAktif;
+        tab.classList.toggle("is-active", aktif);
+        tab.setAttribute("aria-selected", aktif ? "true" : "false");
+    });
+
+    if (pengantarCounter) pengantarCounter.textContent = item.nomor;
+    if (pengantarEra) pengantarEra.textContent = item.era;
+    if (stageBadge) stageBadge.textContent = item.badge;
+    if (stageJudul) stageJudul.textContent = item.judul;
+    if (stageTeks) stageTeks.textContent = item.teks;
+    if (stageCatatan) stageCatatan.textContent = item.catatan;
+
+    if (progressBar) {
+        const persen = ((babAktif + 1) / BAB_PENGANTAR.length) * 100;
+        progressBar.style.width = `${persen}%`;
+    }
+
+    if (stageBox) {
+        stageBox.classList.remove("is-animating");
+        void stageBox.offsetWidth;
+        stageBox.classList.add("is-animating");
+    }
+}
+
+tabPengantar.forEach((tab) => {
+    tab.addEventListener("click", () => {
+        const idx = Number(tab.dataset.bab || 0);
+        tampilkanBabPengantar(idx);
+    });
+});
+
+btnPrevBab?.addEventListener("click", () => tampilkanBabPengantar(babAktif - 1));
+btnNextBab?.addEventListener("click", () => tampilkanBabPengantar(babAktif + 1));
+
+tampilkanBabPengantar(0);
+
+// --- CERITA BERGULIR (SCROLLYTELLING JELAJAH KERATON) ---
 const LANGKAH = [
     {
         judul: "Sebuah ibu kota yang tersembunyi",
@@ -33,6 +133,8 @@ const LANGKAH = [
     {
         judul: "Ingatan yang dirawat",
         teks: "Monumen dan warga pengelola sejarah menjaga kisah ini tetap hidup.",
+        prasasti: "Tulien Ngetan Ilingo Kawitane — Prabu Tawangalun, Putra Daerah Hang Bangun Keraton Macan Putih Gegelar Sesuhunan Blambangan",
+        makna: "Bagi Banyuwangi, prasasti dan rawatan warga ini menegaskan bahwa akar sejarah, jati diri putra daerah, serta kesadaran 'eling kawitane' (ingat asal-usul) adalah fondasi kebanggaan dan arah melangkah ke masa depan.",
         no: [3, 14]
     }
 ];
@@ -124,14 +226,26 @@ if (wadahLangkah && typeof L !== "undefined") {
             LANGKAH.forEach((l, i) => {
                 const el = document.createElement("article");
                 el.className = i === 0 ? "langkah aktif" : "langkah";
+                if (l.prasasti) el.classList.add("langkah-monumen");
                 el.dataset.i = String(i);
 
                 const targetUtama = i ? situs[Number(l.no[0])] : null;
                 const foto = targetUtama ? normalisasiPathFotoCerita(targetUtama.p?.Foto ?? targetUtama.p?.foto) : "";
                 const altFoto = escapeTeksCerita(targetUtama?.p?.Nama || l.judul);
 
+                const blokPrasasti = l.prasasti
+                    ? `<blockquote class="prasasti-monumen">&ldquo;${escapeTeksCerita(l.prasasti)}&rdquo;</blockquote>`
+                    : "";
+
+                const blokMakna = l.makna
+                    ? `<p class="makna-banyuwangi"><strong>Makna bagi Banyuwangi:</strong> ${escapeTeksCerita(l.makna)}</p>`
+                    : "";
+
                 el.innerHTML =
-                    `<h3>${escapeTeksCerita(l.judul)}</h3><p>${escapeTeksCerita(l.teks)}</p>` +
+                    `<h3>${escapeTeksCerita(l.judul)}</h3>` +
+                    `<p>${escapeTeksCerita(l.teks)}</p>` +
+                    blokPrasasti +
+                    blokMakna +
                     (foto ? `<img src="${escapeTeksCerita(foto)}" alt="${altFoto}" loading="lazy" onerror="this.remove()">` : "");
 
                 wadahLangkah.appendChild(el);

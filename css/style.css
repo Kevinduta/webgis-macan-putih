@@ -561,22 +561,53 @@ tbody tr:focus-visible {
     outline-offset: -2px;
 }
 
+/* --- POPUP SITUS & FOTO PREVIEW PENUH --- */
+.leaflet-popup-content {
+    margin: 12px 14px;
+}
+
 .popup-situs {
     line-height: 1.45;
+    max-width: 290px;
+}
+
+.popup-foto-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #0f172a;
+    cursor: pointer;
+    overflow: hidden;
+    text-align: center;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.popup-foto-btn:hover,
+.popup-foto-btn:focus-visible {
+    border-color: var(--hijau);
+    outline: none;
 }
 
 .popup-foto {
     display: block;
     width: 100%;
-    max-height: 150px;
-    object-fit: cover;
-    border-radius: 6px;
-    margin-bottom: 8px;
+    max-width: 100%;
+    max-height: 220px;
+    height: auto;
+    object-fit: contain;
+    background-color: #0f172a;
 }
 
-.popup-desc {
-    display: inline-block;
-    margin-top: 4px;
+.popup-foto-hint {
+    display: block;
+    padding: 5px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #f8fafc;
+    background-color: rgba(15, 23, 42, 0.85);
 }
 
 .sub-nav {
@@ -875,3 +906,254 @@ sup a:focus-visible {
         transform: none;
     }
 }
+
+/* --- PENGANTAR DINAMIS --- */
+.pengantar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.pengantar-tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--bata);
+    background-color: #fff7ed;
+    border: 1px solid #fed7aa;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+}
+
+.pengantar-stat {
+    text-align: right;
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+.pengantar-counter {
+    display: block;
+    font-family: Consolas, monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--hijau);
+}
+
+.pengantar-era {
+    display: block;
+    font-size: 0.78rem;
+    color: #334155;
+}
+
+.pengantar-progress {
+    width: 100%;
+    height: 5px;
+    background-color: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 16px 0 14px;
+}
+
+.pengantar-progress-bar {
+    height: 100%;
+    width: 20%;
+    background: linear-gradient(90deg, var(--hijau), var(--bata));
+    transition: width 0.35s ease;
+}
+
+.pengantar-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.pengantar-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pengantar-tab .tab-no {
+    font-family: Consolas, monospace;
+    font-size: 0.78rem;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background-color: #e2e8f0;
+    color: #1e293b;
+}
+
+.pengantar-tab:hover,
+.pengantar-tab:focus-visible {
+    border-color: var(--hijau);
+    background-color: #f0fdf4;
+    outline: none;
+}
+
+.pengantar-tab.is-active {
+    background-color: var(--hijau);
+    border-color: var(--hijau);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(20, 83, 45, 0.22);
+}
+
+.pengantar-tab.is-active .tab-no {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.pengantar-stage {
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid var(--bata);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    padding: 18px 20px;
+}
+
+.pengantar-stage.is-animating {
+    animation: masukBab 0.3s ease;
+}
+
+@keyframes masukBab {
+    from {
+        opacity: 0.4;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stage-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.stage-badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--hijau);
+    background-color: #dcfce7;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.stage-controls {
+    display: flex;
+    gap: 6px;
+}
+
+.stage-btn {
+    padding: 4px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #1e293b;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.stage-btn:hover,
+.stage-btn:focus-visible {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+.pengantar-stage h3 {
+    margin: 4px 0 8px;
+    font-size: 1.35rem;
+    color: var(--hijau);
+}
+
+.pengantar-stage p {
+    margin: 0;
+    font-size: 0.96rem;
+}
+
+.stage-catatan {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background-color: #fff7ed;
+    border-left: 3px solid var(--bata);
+    color: #7c2d12;
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+/* --- HIGHLIGHT MONUMEN & MAKNA BANYUWANGI DI JELAJAH --- */
+.langkah-monumen {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(154, 59, 38, 0.24));
+    border-left: 4px solid #fbbf24;
+    border-radius: 10px;
+    margin: 16px;
+}
+
+.prasasti-monumen {
+    margin: 14px 0;
+    padding: 14px 16px;
+    border-left: 4px solid #fbbf24;
+    border-radius: 8px;
+    background-color: rgba(15, 23, 42, 0.55);
+    color: #fef3c7;
+    font-family: Marcellus, Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.55;
+}
+
+.makna-banyuwangi {
+    margin: 10px 0 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background-color: rgba(20, 83, 45, 0.55);
+    color: #ecfdf5;
+    font-size: 0.94rem;
+    line-height: 1.6;
+}
+
+.makna-banyuwangi strong {
+    color: #fde68a;
+}
+
+@media (max-width: 900px) {
+    .pengantar-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .pengantar-tabs {
+        grid-template-columns: 1fr;
+    }
+
+    .pengantar-stat {
+        width: 100%;
+        text-align: left;
+    }
+}
+
