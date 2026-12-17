@@ -5,7 +5,7 @@ const BAB_PENGANTAR = [
         era: "Masa Kejayaan (1655–1691)",
         badge: "Kedaulatan Blambangan",
         judul: "Prabu Tawangalun II",
-        teks: "Memerintah pada 1655–1691, ia membawa Blambangan ke puncak kejayaan dan berupaya lepas dari tekanan Mataram dan Bali. Sekitar 1676 ia berhenti mengirim upeti ke Mataram. Setelah ia wafat pada September 1691, perang suksesi mengguncang kerajaan.",
+        teks: "Memerintah pada 1655–1691, ia membawa Blambangan ke puncak kejayaan dan berupaya lepas dari tekanan Mataram dan Bali. Setelah ia wafat pada September 1691, perang suksesi mengguncang kerajaan.",
         catatan: "Dari pusat pemerintahan di Macan Putih, Blambangan meneguhkan kemandirian politik di ujung timur Pulau Jawa."
     },
     {
