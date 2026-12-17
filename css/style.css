@@ -1254,3 +1254,7 @@ main > .daftar-pustaka { max-width: 1180px; margin: 64px auto 0; padding: 20px 2
         height: 58px;
     }
 }
+
+/* Catatan kaki di bagian gelap */
+#pengantar a[href^="#ref"] { color: var(--emas); text-decoration: none; margin-right: 2px; }
+#pengantar a[href^="#ref"]:hover { text-decoration: underline; }

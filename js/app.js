@@ -641,7 +641,11 @@ function perbaruiNav() {
         const s = document.querySelector(t.getAttribute("href"));
         if (s && s.getBoundingClientRect().top <= window.innerHeight * 0.4) aktif = t;
     });
-    tautanNav.forEach((t) => t.classList.toggle("active", t === aktif));
+    tautanNav.forEach((t) => {
+        const baru = t === aktif;
+        if (baru && !t.classList.contains("active")) t.scrollIntoView({ inline: "center", block: "nearest" });
+        t.classList.toggle("active", baru);
+    });
     const total = document.documentElement.scrollHeight - window.innerHeight;
     document.querySelector(".topbar").style.setProperty("--baca", total > 0 ? window.scrollY / total : 0);
 }
